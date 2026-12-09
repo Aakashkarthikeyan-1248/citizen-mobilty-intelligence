@@ -236,3 +236,12 @@ class TestRouteHarvester:
         assert "Severe waterlogging" in json_output
         assert "darkred" in json_output
         assert "Anna Salai" in json_output
+
+    def test_autocomplete_deduplicates_landmarks(self, harvester, monkeypatch):
+        """Ensures local landmark matches are returned cleanly without duplicate entries."""
+        monkeypatch.setattr("httpx.get", lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError("offline")))
+        res = harvester.search_autocomplete("vandalur", limit=6)
+        assert len(res) >= 2
+        names = [r["name"].lower() for r in res]
+        assert len(names) == len(set(names))
+        assert any("vandalur" in n for n in names)

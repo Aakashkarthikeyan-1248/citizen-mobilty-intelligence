@@ -443,20 +443,35 @@
             background: #e5e3df;
         }
 
-        /* Floating Directions Card */
-        .gmap-card {
+        /* Unified Non-Overlapping Left Sidebar Dock */
+        .cmi-left-dock {
             position: absolute;
-            top: 16px;
-            left: 16px;
+            top: 12px;
+            left: 12px;
+            bottom: 52px;
             width: 410px;
-            max-width: calc(100vw - 32px);
-            background: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 4px 18px rgba(60,64,67,0.25), 0 1px 4px rgba(60,64,67,0.15);
+            max-width: calc(100vw - 24px);
             z-index: 1000;
             display: flex;
             flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        /* Directions Card inside Left Dock */
+        .gmap-card {
+            position: relative;
+            width: 100%;
+            flex: 0 1 auto;
+            max-height: 58%;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(60,64,67,0.22), 0 1px 4px rgba(60,64,67,0.12);
+            border: 1px solid #dadce0;
+            display: flex;
+            flex-direction: column;
             overflow: visible;
+            pointer-events: auto;
         }
 
         .travel-modes {
@@ -522,15 +537,21 @@
             box-shadow: 0 0 0 2px rgba(217, 48, 37, 0.2);
         }
 
-        .inputs-wrapper { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-        .input-row { position: relative; }
+        .inputs-wrapper { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+        .input-row {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
         .input-row input {
-            width: 100%;
-            height: 38px;
-            padding: 0 12px;
+            flex: 1;
+            min-width: 0;
+            height: 36px;
+            padding: 0 10px;
             border: 1px solid #dadce0;
             border-radius: 8px;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             color: #202124;
             background: #f8f9fa;
             outline: none;
@@ -541,6 +562,70 @@
             border-color: #1a73e8;
             box-shadow: 0 1px 3px rgba(66,133,244,0.3);
         }
+        .pin-map-btn {
+            height: 36px;
+            padding: 0 9px;
+            border-radius: 8px;
+            border: 1px solid #dadce0;
+            background: #ffffff;
+            color: #3c4043;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+        .pin-map-btn:hover {
+            background: #f1f3f4;
+            border-color: #1a73e8;
+            color: #1a73e8;
+        }
+        .pin-map-btn.armed-origin {
+            background: #e6f4ea;
+            border-color: #188038;
+            color: #137333;
+            box-shadow: 0 0 0 2px rgba(24, 128, 56, 0.2);
+        }
+        .pin-map-btn.armed-dest {
+            background: #fce8e6;
+            border-color: #d93025;
+            color: #c5221f;
+            box-shadow: 0 0 0 2px rgba(217, 48, 37, 0.2);
+        }
+        .map-pin-banner {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1200;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 24px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        .map-pin-banner button {
+            background: rgba(255,255,255,0.18);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 3px 9px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .map-pin-banner button:hover { background: rgba(255,255,255,0.3); }
+        #cmi-map.pin-picking { cursor: crosshair !important; }
 
         .swap-btn {
             background: none;
@@ -612,12 +697,14 @@
 
         /* Route Summary Panel */
         .route-summary-panel {
-            padding: 12px 16px;
+            padding: 10px 14px 12px;
             border-top: 1px solid #dadce0;
             background: #f8f9fa;
             border-bottom-left-radius: 12px;
             border-bottom-right-radius: 12px;
             display: none;
+            overflow-y: auto;
+            min-height: 0;
         }
         .route-eta-row {
             display: flex;
@@ -716,14 +803,14 @@
             cursor: pointer;
         }
 
-        /* Map Controls & Floating FABs */
+        /* Map Controls & Floating FABs (positioned clearly above Leaflet +/- zoom control) */
         .map-controls-group {
             position: absolute;
-            bottom: 24px;
-            right: 16px;
+            bottom: 96px;
+            right: 10px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
             z-index: 1000;
         }
         .floating-fab {
@@ -744,12 +831,12 @@
         .floating-fab.active { color: #1a73e8; background: #e8f0fe; }
         .floating-fab svg { width: 22px; height: 22px; fill: currentColor; }
 
-        /* Scope badge */
+        /* Scope badge (sits cleanly below .cmi-left-dock) */
         .chennai-badge {
             position: absolute;
-            bottom: 24px;
-            left: 16px;
-            background: rgba(255, 255, 255, 0.95);
+            bottom: 12px;
+            left: 12px;
+            background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(4px);
             padding: 6px 14px;
             border-radius: 20px;
@@ -764,21 +851,20 @@
             border: 1px solid #dadce0;
         }
 
-        /* Corridor Alerts Slide Drawer */
+        /* Corridor Alerts Dock Card (stacked non-overlapping inside .cmi-left-dock) */
         .corridor-drawer {
-            position: absolute;
-            bottom: 0;
-            left: 16px;
-            width: 410px;
-            max-width: calc(100vw - 32px);
+            position: relative;
+            width: 100%;
+            flex: 1 1 0;
+            min-height: 0;
             background: #ffffff;
-            border-top-left-radius: 12px;
-            border-top-right-radius: 12px;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.15);
-            z-index: 1000;
-            max-height: 260px;
-            overflow-y: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(60,64,67,0.2);
+            border: 1px solid #dadce0;
             display: none;
+            flex-direction: column;
+            overflow: hidden;
+            pointer-events: auto;
         }
         .drawer-header {
             padding: 10px 16px;
@@ -1311,7 +1397,8 @@
         @media (max-width: 900px) {
             header#top-nav { flex-wrap: wrap; height: auto; padding: 8px 12px; gap: 8px; }
             main#views-container { height: calc(100vh - 100px); }
-            .gmap-card { width: calc(100% - 32px); }
+            .cmi-left-dock { width: calc(100% - 24px); bottom: 52px; }
+            .gmap-card { width: 100%; }
             #view-community-map.active { grid-template-columns: 1fr !important; grid-template-rows: 55vh 45vh !important; }
             .form-row { grid-template-columns: 1fr; }
         }
@@ -1911,38 +1998,32 @@
             border-color: #94a3b8;
         }
 
-        /* Floating Hazards Panel (Image 1 replica) */
-        .corridor-drawer {
-            position: absolute;
-            bottom: 24px;
-            left: 20px;
-            width: 420px;
-            max-width: calc(100vw - 40px);
-            background: #ffffff;
-            border-radius: 14px;
-            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
-            z-index: 1000;
-            border: 1px solid #dadce0;
-            overflow: hidden;
+        /* Docked Hazards Panel Styles */
+        .corridor-drawer.collapsed #drawer-alerts-list {
             display: none;
         }
+        .corridor-drawer.collapsed {
+            flex: 0 0 auto;
+        }
         .drawer-header {
-            padding: 12px 16px;
+            padding: 10px 14px;
             background: #f8f9fa;
             border-bottom: 1px solid #dadce0;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.04em;
             color: #3c4043;
+            flex-shrink: 0;
         }
         #drawer-alerts-list {
-            max-height: 280px;
+            flex: 1 1 0;
+            min-height: 0;
             overflow-y: auto;
-            padding: 10px 14px;
+            padding: 10px 12px;
         }
         .alert-card {
             background: #ffffff;
@@ -2167,73 +2248,96 @@
             <!-- Fullscreen Leaflet Canvas with Google Roads -->
             <div id="cmi-map"></div>
 
-            <!-- Top-Left Floating Directions Card (Google Maps Style) -->
-            <div class="gmap-card">
-                <!-- Travel Modes Switcher -->
-                <div class="travel-modes">
-                    <div class="mode-tab active" data-mode="driving" id="mode-driving">
-                        <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>
-                        <span>Drive</span>
-                    </div>
-                    <div class="mode-tab" data-mode="transit" id="mode-transit">
-                        <svg viewBox="0 0 24 24"><path d="M12 2c-4.42 0-8 .5-8 4v10c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4zm5.5 12c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm-11 0c-.83 0-1.5-.67-1.5-1.5S5.67 11 6.5 11 8 11.67 8 12.5 7.33 14 6.5 14zm11.5-6H6V6h12v2z"/></svg>
-                        <span>Transit</span>
-                    </div>
-                    <div class="mode-tab" data-mode="walking" id="mode-walking">
-                        <svg viewBox="0 0 24 24"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7z"/></svg>
-                        <span>Walk</span>
-                    </div>
-                </div>
+            <!-- Interactive Map Pin-Drop Banner -->
+            <div class="map-pin-banner" id="map-pin-banner">
+                <span id="map-pin-banner-text">📍 Click anywhere on the map to set Start Point</span>
+                <button type="button" onclick="cancelMapPinMode()">Cancel (Esc)</button>
+            </div>
 
-                <!-- Search Inputs with Autocomplete -->
-                <div class="search-form">
-                    <div class="inputs-container">
-                        <div class="route-indicators">
-                            <div class="dot-origin"></div>
-                            <div class="dot-trail"></div>
-                            <div class="dot-dest"></div>
+            <!-- Unified Non-Overlapping Left Sidebar Dock -->
+            <div class="cmi-left-dock">
+                <!-- Directions + AI Intelligence Card -->
+                <div class="gmap-card">
+                    <!-- Travel Modes Switcher -->
+                    <div class="travel-modes">
+                        <div class="mode-tab active" data-mode="driving" id="mode-driving">
+                            <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+                            <span>Drive</span>
+                        </div>
+                        <div class="mode-tab" data-mode="transit" id="mode-transit">
+                            <svg viewBox="0 0 24 24"><path d="M12 2c-4.42 0-8 .5-8 4v10c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4zm5.5 12c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm-11 0c-.83 0-1.5-.67-1.5-1.5S5.67 11 6.5 11 8 11.67 8 12.5 7.33 14 6.5 14zm11.5-6H6V6h12v2z"/></svg>
+                            <span>Transit</span>
+                        </div>
+                        <div class="mode-tab" data-mode="walking" id="mode-walking">
+                            <svg viewBox="0 0 24 24"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7z"/></svg>
+                            <span>Walk</span>
+                        </div>
+                    </div>
+
+                    <!-- Search Inputs with Autocomplete + Drop-Pin-on-Map Buttons -->
+                    <div class="search-form">
+                        <div class="inputs-container">
+                            <div class="route-indicators">
+                                <div class="dot-origin"></div>
+                                <div class="dot-trail"></div>
+                                <div class="dot-dest"></div>
+                            </div>
+
+                            <div class="inputs-wrapper">
+                                <div class="input-row">
+                                    <input id="input-origin" type="text" placeholder="Search start or drop pin on map" autocomplete="off" value="Velachery">
+                                    <button type="button" class="pin-map-btn" id="btn-pin-origin" onclick="toggleMapPinMode('origin')" title="Drop Start Pin directly on the map">📍 Pin</button>
+                                    <div id="dropdown-origin" class="autocomplete-dropdown"></div>
+                                </div>
+                                <div class="input-row">
+                                    <input id="input-destination" type="text" placeholder="Search destination or drop pin on map" autocomplete="off" value="Vandalur Zoo">
+                                    <button type="button" class="pin-map-btn" id="btn-pin-dest" onclick="toggleMapPinMode('destination')" title="Drop Destination Pin directly on the map">📍 Pin</button>
+                                    <div id="dropdown-destination" class="autocomplete-dropdown"></div>
+                                </div>
+                            </div>
+
+                            <button class="swap-btn" id="swap-route-btn" title="Reverse route">
+                                <svg viewBox="0 0 24 24"><path d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z"/></svg>
+                            </button>
                         </div>
 
-                        <div class="inputs-wrapper">
-                            <div class="input-row">
-                                <input id="input-origin" type="text" placeholder="Starting point (e.g. Chromepet Bus Stand)" autocomplete="off" value="Chromepet Bus Stand">
-                                <div id="dropdown-origin" class="autocomplete-dropdown"></div>
-                            </div>
-                            <div class="input-row">
-                                <input id="input-destination" type="text" placeholder="Destination (e.g. Egmore)" autocomplete="off" value="Egmore">
-                                <div id="dropdown-destination" class="autocomplete-dropdown"></div>
-                            </div>
-                        </div>
-
-                        <button class="swap-btn" id="swap-route-btn" title="Reverse route">
-                            <svg viewBox="0 0 24 24"><path d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z"/></svg>
+                        <button class="btn-calc" id="btn-analyze">
+                            <svg style="width:18px;height:18px;" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                            <span>Route &amp; Analyze Corridor</span>
                         </button>
                     </div>
 
-                    <button class="btn-calc" id="btn-analyze">
-                        <svg style="width:18px;height:18px;" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-                        <span>Route & Analyze Corridor</span>
-                    </button>
+                    <!-- Route Summary & AI Intelligence Panel -->
+                    <div class="route-summary-panel" id="route-panel">
+                        <div class="route-eta-row">
+                            <div class="eta-time" id="eta-time">-- min</div>
+                            <div class="eta-dist" id="eta-distance">(-- km)</div>
+                        </div>
+                        <div class="traffic-pill" id="traffic-pill">
+                            <span>●</span> Fastest route now • Chennai Corridor Protected
+                        </div>
+                        <div class="ai-summary-box">
+                            <div class="ai-summary-title">
+                                <span>AI Corridor Intelligence</span>
+                                <span id="ai-provider-badge" style="font-size:0.65rem; color:#5f6368; font-weight:600;">LIVE LLM</span>
+                            </div>
+                            <div class="ai-summary-text" id="ai-summary-text">
+                                Calculating localized road trajectory and inspecting live hazards...
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Route Summary Panel -->
-                <div class="route-summary-panel" id="route-panel">
-                    <div class="route-eta-row">
-                        <div class="eta-time" id="eta-time">-- min</div>
-                        <div class="eta-dist" id="eta-distance">(-- km)</div>
-                    </div>
-                    <div class="traffic-pill" id="traffic-pill">
-                        <span>●</span> Fastest route now • Chennai Corridor Protected
-                    </div>
-                    <div class="ai-summary-box">
-                        <div class="ai-summary-title">
-                            <span>AI Corridor Intelligence</span>
-                            <span id="ai-provider-badge" style="font-size:0.65rem; color:#5f6368; font-weight:400;">NVIDIA NIM / Groq</span>
-                        </div>
-                        <div class="ai-summary-text" id="ai-summary-text">
-                            Calculating localized road trajectory and inspecting hazards...
+                <!-- Stacked Non-Overlapping Corridor Hazards Card -->
+                <div class="corridor-drawer" id="corridor-drawer">
+                    <div class="drawer-header">
+                        <span>PATH-SPECIFIC HAZARDS (<span id="drawer-count">0</span>)</span>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <button type="button" id="toggle-drawer-collapse" onclick="toggleDrawerCollapse()" title="Minimize / Expand Hazards" style="background:none; border:none; cursor:pointer; font-size:14px; color:#5f6368;">▾</button>
+                            <button type="button" id="close-drawer" title="Hide Panel" style="background:none; border:none; cursor:pointer; font-size:15px; color:#5f6368;">✕</button>
                         </div>
                     </div>
+                    <div id="drawer-alerts-list"></div>
                 </div>
             </div>
 
@@ -2265,15 +2369,6 @@
                 <button class="floating-fab" id="btn-fit-bounds" title="Reset to Chennai Metropolitan Scope">
                     <svg viewBox="0 0 24 24"><path d="M15 3l2.3 2.3-2.89 2.87 1.42 1.42L18.7 6.7 21 9V3h-6zM3 9l2.3-2.3 2.87 2.89 1.42-1.42L6.7 5.3 9 3H3v6zm6 12l-2.3-2.3 2.89-2.87-1.42-1.42L5.3 17.3 3 15v6h6zm12-6l-2.3 2.3-2.87-2.89-1.42 1.42 2.89 2.87L15 21h6v-6z"/></svg>
                 </button>
-            </div>
-
-            <!-- Slide-Up Corridor Hazards Drawer -->
-            <div class="corridor-drawer" id="corridor-drawer">
-                <div class="drawer-header">
-                    <span>PATH-SPECIFIC HAZARDS (<span id="drawer-count">0</span>)</span>
-                    <button id="close-drawer" style="background:none; border:none; cursor:pointer; font-size:16px;">✕</button>
-                </div>
-                <div id="drawer-alerts-list"></div>
             </div>
         </section>
 
@@ -2608,7 +2703,10 @@
             travelMode: 'driving',
             countdownSec: 120,
             intervalSec: 120,
-            isRouting: false
+            isRouting: false,
+            pinPickMode: null, // 'origin' | 'destination' | null
+            pinnedOrigin: null, // [lat, lng] | null
+            pinnedDestination: null // [lat, lng] | null
         };
         window.state = state;
 
@@ -3013,7 +3111,24 @@
                 const tmp = o.value;
                 o.value = d.value;
                 d.value = tmp;
-                calculateAndRenderRoute(false);
+                const tmpPin = state.pinnedOrigin;
+                state.pinnedOrigin = state.pinnedDestination;
+                state.pinnedDestination = tmpPin;
+                calculateAndRenderRoute(true);
+            });
+
+            // Map Pin-Drop Click Handler (Start / End)
+            map.on('click', async (ev) => {
+                if (!state.pinPickMode) return;
+                const mode = state.pinPickMode;
+                cancelMapPinMode();
+                await applyMapPin(mode, ev.latlng.lat, ev.latlng.lng);
+            });
+
+            document.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Escape' && state.pinPickMode) {
+                    cancelMapPinMode();
+                }
             });
 
             // Route Analyze Button
@@ -3087,6 +3202,88 @@
             return mins > 0 ? `${hrs} hr ${mins} min` : `${hrs} hr`;
         }
 
+        // ── Interactive Drop-Pin-on-Map Helpers (Start & End) ──────────
+        function toggleMapPinMode(target) {
+            if (state.pinPickMode === target) {
+                cancelMapPinMode();
+                return;
+            }
+            state.pinPickMode = target;
+            const mapEl = document.getElementById('cmi-map');
+            const banner = document.getElementById('map-pin-banner');
+            const bannerText = document.getElementById('map-pin-banner-text');
+            const btnOrig = document.getElementById('btn-pin-origin');
+            const btnDest = document.getElementById('btn-pin-dest');
+
+            if (btnOrig) btnOrig.classList.remove('armed-origin');
+            if (btnDest) btnDest.classList.remove('armed-dest');
+
+            if (target === 'origin') {
+                if (btnOrig) btnOrig.classList.add('armed-origin');
+                if (bannerText) bannerText.textContent = '📍 Click anywhere on the map to drop START pin (or drag green pin)';
+            } else {
+                if (btnDest) btnDest.classList.add('armed-dest');
+                if (bannerText) bannerText.textContent = '📍 Click anywhere on the map to drop DESTINATION pin (or drag red pin)';
+            }
+            if (mapEl) mapEl.classList.add('pin-picking');
+            if (banner) banner.style.display = 'flex';
+        }
+
+        function cancelMapPinMode() {
+            state.pinPickMode = null;
+            const mapEl = document.getElementById('cmi-map');
+            const banner = document.getElementById('map-pin-banner');
+            const btnOrig = document.getElementById('btn-pin-origin');
+            const btnDest = document.getElementById('btn-pin-dest');
+            if (mapEl) mapEl.classList.remove('pin-picking');
+            if (banner) banner.style.display = 'none';
+            if (btnOrig) btnOrig.classList.remove('armed-origin');
+            if (btnDest) btnDest.classList.remove('armed-dest');
+        }
+
+        async function applyMapPin(target, lat, lng) {
+            const cLat = Math.min(Math.max(lat, CHENNAI_SW[0]), CHENNAI_NE[0]);
+            const cLng = Math.min(Math.max(lng, CHENNAI_SW[1]), CHENNAI_NE[1]);
+            const coords = [parseFloat(cLat.toFixed(6)), parseFloat(cLng.toFixed(6))];
+
+            const inputId = target === 'origin' ? 'input-origin' : 'input-destination';
+            const inputEl = document.getElementById(inputId);
+
+            if (target === 'origin') state.pinnedOrigin = coords;
+            else state.pinnedDestination = coords;
+
+            let label = `${coords[0].toFixed(4)}, ${coords[1].toFixed(4)}`;
+            try {
+                const resp = await fetch(`/api/places/reverse?lat=${coords[0]}&lng=${coords[1]}`);
+                if (resp.ok) {
+                    const info = await resp.json();
+                    if (info && info.name) label = info.name;
+                }
+            } catch (err) {
+                // Local fallback nearest landmark check
+                let bestName = null, bestD = 999;
+                for (const [k, lc] of Object.entries(CHENNAI_LANDMARK_COORDS)) {
+                    const d = Math.hypot(lc[0] - coords[0], lc[1] - coords[1]);
+                    if (d < bestD) { bestD = d; bestName = k; }
+                }
+                if (bestName && bestD < 0.025) {
+                    label = bestName.replace(/\b\w/g, c => c.toUpperCase());
+                }
+            }
+
+            if (inputEl) inputEl.value = label;
+            showToast(`📍 ${target === 'origin' ? 'Start' : 'Destination'} pinned: ${label}`, 'success');
+            await calculateAndRenderRoute(true);
+        }
+
+        function toggleDrawerCollapse() {
+            const drawer = document.getElementById('corridor-drawer');
+            const btn = document.getElementById('toggle-drawer-collapse');
+            if (!drawer) return;
+            const collapsed = drawer.classList.toggle('collapsed');
+            if (btn) btn.textContent = collapsed ? '▸' : '▾';
+        }
+
         // ── Route & Corridor AI Analysis ──────────────────────────────
         const CHENNAI_LANDMARK_COORDS = {
             'chromepet bus stand': [12.9516, 80.1401],
@@ -3132,22 +3329,41 @@
             'ayanavaram': [13.0975, 80.2330],
             'ayanavaram bus depot': [13.0975, 80.2330],
             'new avadi road': [13.0950, 80.2320],
-            'kilpauk': [13.0788, 80.2430]
+            'kilpauk': [13.0788, 80.2430],
+            'vandalur': [12.8926, 80.0819],
+            'vandalur zoo': [12.8794, 80.0817],
+            'arignar anna zoological park': [12.8794, 80.0817],
+            'vit chennai': [12.8406, 80.1534],
+            'vit chennai campus': [12.8406, 80.1534],
+            'kilambakkam': [12.8719, 80.0706],
+            'kcbt': [12.8719, 80.0706],
+            'perungalathur': [12.9052, 80.0947],
+            'guduvanchery': [12.8439, 80.0604],
+            'urapakkam': [12.8636, 80.0715],
+            'kelambakkam': [12.7903, 80.2196],
+            'mambakkam': [12.8453, 80.1456],
+            'padappai': [12.8837, 79.9977]
         };
 
-        function resolveChennaiCoords(query) {
+        function resolveChennaiCoords(query, pinnedCoords = null) {
+            if (Array.isArray(pinnedCoords) && pinnedCoords.length === 2) {
+                return pinnedCoords;
+            }
             const raw = (query || '').toLowerCase().trim();
-            for (const [key, coords] of Object.entries(CHENNAI_LANDMARK_COORDS)) {
-                if (key === raw || key.includes(raw) || raw.includes(key)) {
-                    return coords;
+            if (CHENNAI_LANDMARK_COORDS[raw]) return CHENNAI_LANDMARK_COORDS[raw];
+            const keys = Object.keys(CHENNAI_LANDMARK_COORDS).sort((a, b) => b.length - a.length);
+            for (const key of keys) {
+                if (key.length < 4) continue;
+                if (raw.includes(key) || (raw.length >= 4 && key.includes(raw))) {
+                    return CHENNAI_LANDMARK_COORDS[key];
                 }
             }
             return [13.0600, 80.2400];
         }
 
-        async function computeResilientCorridorRoute(origin, destination, mode) {
-            const origCoords = resolveChennaiCoords(origin);
-            const destCoords = resolveChennaiCoords(destination);
+        async function computeResilientCorridorRoute(origin, destination, mode, origPin = null, destPin = null) {
+            const origCoords = resolveChennaiCoords(origin, origPin);
+            const destCoords = resolveChennaiCoords(destination, destPin);
 
             let routeGeometry = [];
             let distanceKm = 0;
@@ -3273,14 +3489,24 @@
             let routeData = null;
 
             try {
-                // Call backend API with strict 4.5s timeout
+                // Call backend API with 18s timeout to allow live news + LLM extraction
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 4500);
+                const timeoutId = setTimeout(() => controller.abort(), 18000);
+
+                const payload = { origin, destination, mode: state.travelMode };
+                if (Array.isArray(state.pinnedOrigin) && state.pinnedOrigin.length === 2) {
+                    payload.origin_lat = state.pinnedOrigin[0];
+                    payload.origin_lng = state.pinnedOrigin[1];
+                }
+                if (Array.isArray(state.pinnedDestination) && state.pinnedDestination.length === 2) {
+                    payload.dest_lat = state.pinnedDestination[0];
+                    payload.dest_lng = state.pinnedDestination[1];
+                }
 
                 const res = await fetch('/api/route/analyze', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ origin, destination, mode: state.travelMode }),
+                    body: JSON.stringify(payload),
                     signal: controller.signal
                 });
                 clearTimeout(timeoutId);
@@ -3294,7 +3520,7 @@
 
             // Fallback to client engine if backend timed out or encountered issues
             if (!routeData || !routeData.route_geometry || routeData.route_geometry.length === 0) {
-                routeData = await computeResilientCorridorRoute(origin, destination, state.travelMode);
+                routeData = await computeResilientCorridorRoute(origin, destination, state.travelMode, state.pinnedOrigin, state.pinnedDestination);
             }
 
             renderRouteOnCmiMap(routeData);
@@ -3341,20 +3567,30 @@
                 map.fitBounds(polyline.getBounds(), { padding: [80, 80] });
             }
 
-            // Start Beacon
+            // Start Beacon (Draggable on Map)
             if (data.origin_coords && data.origin_coords.lat != null && data.origin_coords.lng != null) {
                 const origLabel = data.origin || (document.getElementById('input-origin') ? document.getElementById('input-origin').value : 'Origin');
-                L.marker([data.origin_coords.lat, data.origin_coords.lng], {
+                const startMarker = L.marker([data.origin_coords.lat, data.origin_coords.lng], {
+                    draggable: true,
                     icon: L.divIcon({ html: '<div class="start-marker-beacon"><div class="start-marker-core"></div></div>', className: '', iconSize: [22,22], iconAnchor: [11,11] })
-                }).addTo(state.layers.cmiRoute).bindPopup(`<b>Start Point</b><br>${origLabel}`);
+                }).addTo(state.layers.cmiRoute).bindPopup(`<b>Start Point</b><br>${origLabel}<br><small>Drag pin to adjust</small>`);
+                startMarker.on('dragend', async (ev) => {
+                    const p = ev.target.getLatLng();
+                    await applyMapPin('origin', p.lat, p.lng);
+                });
             }
 
-            // Destination Pin
+            // Destination Pin (Draggable on Map)
             if (data.destination_coords && data.destination_coords.lat != null && data.destination_coords.lng != null) {
                 const destLabel = data.destination || (document.getElementById('input-destination') ? document.getElementById('input-destination').value : 'Destination');
-                L.marker([data.destination_coords.lat, data.destination_coords.lng], {
+                const destMarker = L.marker([data.destination_coords.lat, data.destination_coords.lng], {
+                    draggable: true,
                     icon: L.divIcon({ html: '<div class="dest-marker-pin"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>', className: '', iconSize: [28,28], iconAnchor: [14,28] })
-                }).addTo(state.layers.cmiRoute).bindPopup(`<b>Destination</b><br>${destLabel}`);
+                }).addTo(state.layers.cmiRoute).bindPopup(`<b>Destination</b><br>${destLabel}<br><small>Drag pin to adjust</small>`);
+                destMarker.on('dragend', async (ev) => {
+                    const p = ev.target.getLatLng();
+                    await applyMapPin('destination', p.lat, p.lng);
+                });
             }
 
             // Render Hazard Badges
@@ -3371,11 +3607,12 @@
             document.getElementById('eta-distance').textContent = `(${data.distance_km} km)`;
             
             const summaryText = data.summary || data.summary_text || 'All corridor clear. No critical hazards reported.';
-            const providerName = data.provider || data.provider_used || 'NVIDIA';
+            const providerName = data.provider || data.provider_used || 'GROQ';
             document.getElementById('ai-summary-text').textContent = summaryText;
             document.getElementById('ai-provider-badge').textContent = `PROVIDER: ${providerName.toUpperCase()}`;
 
-            // Update Drawer
+            // Update Docked Hazards Panel (stacked cleanly below Directions Card)
+            const drawer = document.getElementById('corridor-drawer');
             const drawerList = document.getElementById('drawer-alerts-list');
             drawerList.innerHTML = '';
             document.getElementById('drawer-count').textContent = (data.alerts || []).length;
@@ -3383,16 +3620,22 @@
             (data.alerts || []).forEach(a => {
                 const card = document.createElement('div');
                 card.className = 'alert-card';
+                const liveTag = (a.source === 'live_news_ai' || a.source === 'live_news')
+                    ? '<span style="font-size:0.65rem; font-weight:700; color:#b91c1c; background:#fee2e2; padding:2px 6px; border-radius:4px; margin-left:6px;">LIVE NEWS</span>'
+                    : (a.source === 'citizen_db' ? '<span style="font-size:0.65rem; font-weight:700; color:#0369a1; background:#e0f2fe; padding:2px 6px; border-radius:4px; margin-left:6px;">CITIZEN</span>' : '');
                 card.innerHTML = `
-                    <span class="alert-badge badge-${a.severity}">${a.severity}</span>
+                    <div style="display:flex; align-items:center; flex-wrap:wrap; margin-bottom:4px;">
+                        <span class="alert-badge badge-${a.severity}" style="margin-bottom:0;">${a.severity}</span>${liveTag}
+                    </div>
                     <div class="alert-card-title">${a.headline}</div>
                     <div class="alert-card-desc">${a.description}</div>
                 `;
-                card.onclick = () => map.setView([a.lat, a.lng], 16);
+                card.onclick = () => map.setView([a.lat, a.lng], 15);
                 drawerList.appendChild(card);
             });
 
-            document.getElementById('corridor-drawer').style.display = (data.alerts || []).length > 0 ? 'block' : 'none';
+            drawer.classList.remove('collapsed');
+            drawer.style.display = (data.alerts || []).length > 0 ? 'flex' : 'none';
         }
 
         // Close Drawer
@@ -3404,13 +3647,18 @@
             });
         }
 
-        // Autocomplete
+        // Autocomplete (Clean, Deduplicated Results + Exact Pin Coordinates)
         function setupAutocomplete(inputId, dropdownId) {
             const input = document.getElementById(inputId);
             const drop = document.getElementById(dropdownId);
+            const isOrigin = inputId === 'input-origin';
             let timer = null;
 
             input.addEventListener('input', () => {
+                // Typing clears any previous manual map pin override for this field
+                if (isOrigin) state.pinnedOrigin = null;
+                else state.pinnedDestination = null;
+
                 clearTimeout(timer);
                 const q = input.value.trim();
                 if (q.length < 2) { drop.style.display = 'none'; return; }
@@ -3419,28 +3667,48 @@
                     try {
                         const r = await fetch(`/api/places/autocomplete?q=${encodeURIComponent(q)}`);
                         if (!r.ok) return;
-                        const items = await r.json();
+                        const rawItems = await r.json();
+
+                        // Client-side deduplication safety net
+                        const seen = new Set();
+                        const items = rawItems.filter(it => {
+                            const key = (it.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+                            if (!key || seen.has(key)) return false;
+                            seen.add(key);
+                            return true;
+                        });
+
                         if (items.length === 0) { drop.style.display = 'none'; return; }
 
-                        drop.innerHTML = items.map(it => `
-                            <div class="autocomplete-item" data-name="${it.name}">
-                                <div>
-                                    <div class="autocomplete-name">${it.name}</div>
-                                    <div class="autocomplete-sub">${it.district || 'Chennai'}</div>
+                        drop.innerHTML = items.map(it => {
+                            const sub = it.subtitle || it.district || 'Chennai Metropolitan Area';
+                            return `
+                                <div class="autocomplete-item" data-name="${it.name}" data-lat="${it.lat ?? ''}" data-lng="${it.lng ?? ''}">
+                                    <span style="font-size:1rem; flex-shrink:0;">📍</span>
+                                    <div style="min-width:0;">
+                                        <div class="autocomplete-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${it.name}</div>
+                                        <div class="autocomplete-sub" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sub}</div>
+                                    </div>
                                 </div>
-                            </div>
-                        `).join('');
+                            `;
+                        }).join('');
 
                         drop.style.display = 'block';
 
                         drop.querySelectorAll('.autocomplete-item').forEach(item => {
                             item.onclick = () => {
                                 input.value = item.dataset.name;
+                                const lat = parseFloat(item.dataset.lat);
+                                const lng = parseFloat(item.dataset.lng);
+                                if (!isNaN(lat) && !isNaN(lng)) {
+                                    if (isOrigin) state.pinnedOrigin = [lat, lng];
+                                    else state.pinnedDestination = [lat, lng];
+                                }
                                 drop.style.display = 'none';
                             };
                         });
                     } catch (e) {}
-                }, 200);
+                }, 220);
             });
 
             document.addEventListener('click', e => {
@@ -5021,8 +5289,11 @@
             loadWeather();
             await initDatabase();
         });
-                // Expose critical functions globally on window
+        // Expose critical functions globally on window
         window.switchView = switchView;
+        window.toggleMapPinMode = toggleMapPinMode;
+        window.cancelMapPinMode = cancelMapPinMode;
+        window.toggleDrawerCollapse = toggleDrawerCollapse;
         window.openAuthModal = openAuthModal;
         window.closeAuthModal = closeAuthModal;
         window.handleAuthModalClick = handleAuthModalClick;

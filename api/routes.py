@@ -37,6 +37,10 @@ class RouteAnalysisRequest(BaseModel):
         default="driving",
         description="Travel mode: driving | transit | walking",
     )
+    origin_lat: Optional[float] = Field(default=None, description="Pinned origin latitude")
+    origin_lng: Optional[float] = Field(default=None, description="Pinned origin longitude")
+    dest_lat: Optional[float] = Field(default=None, description="Pinned destination latitude")
+    dest_lng: Optional[float] = Field(default=None, description="Pinned destination longitude")
 
 
 class AlertMarker(BaseModel):
@@ -175,11 +179,24 @@ def create_router(
         """Main endpoint — triggers the full road corridor analysis pipeline."""
         logger.info("Route analysis requested: '%s' → '%s' [mode: %s]", req.origin, req.destination, req.mode)
 
+        origin_coords = (
+            (req.origin_lat, req.origin_lng)
+            if req.origin_lat is not None and req.origin_lng is not None
+            else None
+        )
+        dest_coords = (
+            (req.dest_lat, req.dest_lng)
+            if req.dest_lat is not None and req.dest_lng is not None
+            else None
+        )
+
         try:
             corridor_summary = await route_harvester.process(
                 origin=req.origin,
                 destination=req.destination,
                 mode=req.mode,
+                origin_coords=origin_coords,
+                destination_coords=dest_coords,
             )
         except Exception as exc:
             logger.exception("Route analysis pipeline failed")
@@ -224,9 +241,21 @@ def create_router(
         summary="Predictive place autocomplete search",
     )
     async def autocomplete_places(q: str = Query(..., min_length=1, description="Search query")):
-        """Provides instant location predictions as the user types."""
-        results = route_harvester.search_autocomplete(query=q, limit=5)
+        """Provides instant deduplicated location predictions as the user types."""
+        results = route_harvester.search_autocomplete(query=q, limit=6)
         return [PlaceSuggestion(**item) for item in results]
+
+    # ── GET /api/places/reverse ────────────────────────────────
+    @router.get(
+        "/places/reverse",
+        summary="Reverse geocode map-pinned coordinates to Chennai place label",
+    )
+    async def reverse_place(
+        lat: float = Query(..., description="Pinned latitude"),
+        lng: float = Query(..., description="Pinned longitude"),
+    ):
+        """Resolves map pin drop coordinates to a readable Chennai place label."""
+        return route_harvester.reverse_geocode(lat=lat, lng=lng)
 
     # ── GET /api/corridor/latest ───────────────────────────────
     @router.get(

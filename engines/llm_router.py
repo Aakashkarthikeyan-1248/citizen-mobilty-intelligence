@@ -129,13 +129,15 @@ class LLMRouter:
     def from_settings(cls, settings) -> "LLMRouter":
         """
         Factory that builds the provider chain from a Settings object.
-        Provider priority order:
-            1. Model A → OpenAI (gpt-4o-mini / gpt-4o)
-            2. Model B → NVIDIA NIM (meta/llama-3.1-70b-instruct)
-            3. Model C → Groq Cloud (llama-3.1-70b-versatile)
+        Provider priority order (verified live endpoints):
+            1. OpenAI (optional, if OPENAI_API_KEY is configured)
+            2. Groq Cloud → qwen/qwen3.8-27b (~240ms, crisp & non-reasoning)
+            3. NVIDIA NIM → nvidia/nemotron-3.5-bolt-e4b (~780ms, active NIM)
+            4. Groq Cloud → openai/gpt-oss-20b (reasoning_effort=low)
+            5. Groq Cloud → openai/gpt-oss-120b (reasoning_effort=low)
         """
         providers = [
-            # ── Priority 1: Model A (OpenAI) ───────────────────
+            # ── Priority 1: OpenAI (optional) ──────────────────
             LLMProviderConfig(
                 name="openai",
                 base_url="https://api.openai.com/v1",
@@ -144,18 +146,36 @@ class LLMRouter:
                 timeout=settings.llm_timeout_seconds,
                 max_retries=settings.llm_max_retries,
             ),
-            # ── Priority 2: Model B (NVIDIA NIM) ───────────────
+            # ── Priority 2: Groq Primary (Qwen 3.8 27B) ────────
+            LLMProviderConfig(
+                name="groq",
+                base_url="https://api.groq.com/openai/v1",
+                api_key=settings.groq_api_key,
+                model="qwen/qwen3.8-27b",
+                timeout=settings.llm_timeout_seconds,
+                max_retries=settings.llm_max_retries,
+            ),
+            # ── Priority 3: NVIDIA NIM (Nemotron 3.5 Bolt) ─────
             LLMProviderConfig(
                 name="nvidia",
                 base_url="https://integrate.api.nvidia.com/v1",
                 api_key=settings.nvidia_api_key,
-                model="google/diffusiongemma-26b-a4b-it",
+                model="nvidia/nemotron-3.5-bolt-e4b",
                 timeout=settings.llm_timeout_seconds,
                 max_retries=settings.llm_max_retries,
             ),
-            # ── Priority 3: Model C (Groq Cloud) ───────────────
+            # ── Priority 4: Groq Secondary (GPT-OSS 20B) ───────
             LLMProviderConfig(
-                name="groq",
+                name="groq-oss-20b",
+                base_url="https://api.groq.com/openai/v1",
+                api_key=settings.groq_api_key,
+                model="openai/gpt-oss-20b",
+                timeout=settings.llm_timeout_seconds,
+                max_retries=settings.llm_max_retries,
+            ),
+            # ── Priority 5: Groq Tertiary (GPT-OSS 120B) ───────
+            LLMProviderConfig(
+                name="groq-oss-120b",
                 base_url="https://api.groq.com/openai/v1",
                 api_key=settings.groq_api_key,
                 model="openai/gpt-oss-120b",
@@ -254,6 +274,8 @@ class LLMRouter:
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
+        if "gpt-oss" in provider.model:
+            payload["reasoning_effort"] = "low"
 
         t0 = time.monotonic()
 
@@ -272,6 +294,11 @@ class LLMRouter:
             raise LLMProviderError(
                 provider.name,
                 f"Connection failed: {exc}",
+            )
+        except httpx.HTTPError as exc:
+            raise LLMProviderError(
+                provider.name,
+                f"HTTP client error: {exc}",
             )
 
         latency_ms = (time.monotonic() - t0) * 1000
@@ -293,16 +320,23 @@ class LLMRouter:
         # ── Parse response body ────────────────────────────────
         try:
             body = resp.json()
-            text = body["choices"][0]["message"]["content"]
+            msg = body["choices"][0]["message"]
+            text = (msg.get("content") or "").strip()
             usage = body.get("usage", {})
-        except (KeyError, IndexError, ValueError) as exc:
+        except (KeyError, IndexError, ValueError, TypeError) as exc:
             raise LLMProviderError(
                 provider.name,
                 f"Malformed response body: {exc}",
             )
 
+        if not text:
+            raise LLMProviderError(
+                provider.name,
+                "Empty content returned by model",
+            )
+
         return LLMResponse(
-            text=text.strip(),
+            text=text,
             provider_used=provider.name,
             model_used=provider.model,
             latency_ms=latency_ms,

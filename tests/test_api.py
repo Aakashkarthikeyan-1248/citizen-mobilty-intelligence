@@ -120,3 +120,30 @@ def test_corridor_latest_endpoint(test_app):
     response = client.get("/api/corridor/latest")
     assert response.status_code == 200
 
+
+def test_reverse_place_endpoint(test_app):
+    client = TestClient(test_app)
+    response = client.get("/api/places/reverse?lat=12.8794&lng=80.0817")
+    assert response.status_code == 200
+    data = response.json()
+    assert "name" in data
+    assert abs(data["lat"] - 12.8794) < 0.01
+
+
+def test_route_analyze_with_pinned_coords(test_app):
+    client = TestClient(test_app)
+    payload = {
+        "origin": "Pinned Start",
+        "destination": "Pinned End",
+        "mode": "driving",
+        "origin_lat": 12.9756,
+        "origin_lng": 80.2206,
+        "dest_lat": 12.8794,
+        "dest_lng": 80.0817,
+    }
+    response = client.post("/api/route/analyze", json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert abs(data["origin_coords"]["lat"] - 12.9756) < 0.001
+    assert abs(data["destination_coords"]["lat"] - 12.8794) < 0.001
+

@@ -143,7 +143,7 @@ class Settings(BaseSettings):
 
     # ── LLM Defaults ─────────────────────────────────────────
     llm_timeout_seconds: float = Field(
-        default=4.5,
+        default=8.0,
         description="Per-provider HTTP timeout before fallback",
     )
     llm_max_retries: int = Field(
